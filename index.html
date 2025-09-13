@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Gestão de Produtos - Varejo</title>
+    <style>
+      /* Variáveis CSS para cores pastéis */
+      :root {
+        --primary-color: #79addc; /* Azul pastel */
+        --secondary-color: #a7d9b5; /* Verde pastel */
+        --accent-color: #f7cac9; /* Rosa pastel */
+        --background-light: #fdfdfd; /* Fundo muito claro */
+        --background-medium: #eef2f5; /* Fundo para sidebar/cards */
+        --text-dark: #3f4a56; /* Texto escuro para contraste */
+        --text-medium: #6c757d; /* Texto neutro */
+        --border-light: #dbe0e6; /* Borda clara */
+
+        --alert-warning: #ffecb3; /* Amarelo para alerta de validade */
+        --alert-danger: #f8d7da; /* Vermelho para validade urgente */
+        --alert-info: #d1ecf1; /* Azul para baixa rotatividade */
+        --alert-text-warning: #856404;
+        --alert-text-danger: #721c24;
+        --alert-text-info: #0c5460;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        background-color: var(--background-light);
+        color: var(--text-dark);
+        line-height: 1.6;
+      }
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 3fr;
+        gap: 25px;
+        padding: 25px;
+        max-width: 1300px;
+        margin: 30px auto;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+      header {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding-bottom: 25px;
+        border-bottom: 1px solid var(--border-light);
+        margin-bottom: 25px;
+      }
+      h1 {
+        color: var(--primary-color);
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+      h2 {
+        color: var(--primary-color);
+        font-size: 1.8em;
+        margin-bottom: 15px;
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 8px;
+        display: inline-block;
+      }
+      .sidebar {
+        background-color: var(--background-medium);
+        padding: 20px;
+        border-radius: 10px;
+        height: fit-content;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+      .card {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-light);
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: bold;
+        color: var(--text-dark);
+      }
+      .form-group input[type="text"],
+      .form-group input[type="date"],
+      .form-group input[type="number"],
+      .form-group select {
+        width: calc(100% - 24px);
+        padding: 12px;
+        border: 1px solid var(--border-light);
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 1em;
+        color: var(--text-dark);
+        background-color: #ffffff;
+        transition: border-color 0.3s ease;
+      }
+      .form-group input[type="text"]:focus,
+      .form-group input[type="date"]:focus,
+      .form-group input[type="number"]:focus,
+      .form-group select:focus {
+        border-color: var(--primary-color);
+        outline: none;
+      }
+
+      /* Padronização de botões */
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: bold;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-right: 8px; /* Espaçamento entre botões */
+      }
+      button:last-child {
+        margin-right: 0;
+      }
+      button:hover {
+        background-color: #619bd6;
+        transform: translateY(-1px);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+      /* Botões de ação específicos na tabela */
+      .action-button-apply {
+        background-color: var(--secondary-color);
+      }
+      .action-button-apply:hover {
+        background-color: #8cc49a;
+      }
+      .action-button-discard {
+        background-color: var(--accent-color);
+      }
+      .action-button-discard:hover {
+        background-color: #f0aeb0;
+      }
+      button:disabled {
+        background-color: #ced4da;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      table th,
+      table td {
+        border: 1px solid var(--border-light);
+        padding: 12px;
+        text-align: left;
+        font-size: 0.95em;
+      }
+      table th {
+        background-color: var(--background-medium);
+        font-weight: bold;
+        color: var(--text-dark);
+      }
+      table tbody tr:nth-child(even) {
+        background-color: #f8fbfd;
+      }
+
+      /* Estilos de Status e Notificações */
+      .status-validade {
+        font-weight: bold;
+      }
+      .status-validade.alerta {
+        color: var(--alert-text-warning);
+      }
+      .status-validade.urgente {
+        color: var(--alert-text-danger);
+      }
+      .status-low-turnover {
+        color: var(--alert-text-info);
+        font-weight: bold;
+      }
+
+      .notification-item {
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 6px;
+        font-size: 0.9em;
+        line-height: 1.4;
+      }
+      .notification-item.urgente {
+        background-color: var(--alert-danger);
+        border: 1px solid #f5c6cb;
+        color: var(--alert-text-danger);
+      }
+      .notification-item.alerta-validade {
+        background-color: var(--alert-warning);
+        border: 1px solid #ffeeba;
+        color: var(--alert-text-warning);
+      }
+      .notification-item.low-turnover {
+        background-color: var(--alert-info);
+        border: 1px solid #bee5eb;
+        color: var(--alert-text-info);
+      }
+      .notification-item strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 1em;
+      }
+      .sidebar p a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s ease;
+      }
+      .sidebar p a:hover {
+        color: #619bd6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Sistema de Gestão de Produtos Alimentícios</h1>
+        <p style="color: var(--text-medium)">
+          Monitore Validades, Sugira Descontos e Otimize seu Estoque de forma
+          eficiente.
+        </p>
+      </header>
+
+      <aside class="sidebar">
+        <h2>Notificações</h2>
+        <div id="notifications-list">
+          <div class="notification-item urgente">
+            <strong>Alerta Urgente de Validade!</strong> Pão de Forma: Validade
+            em 1 dia (2023-11-20). Sugestão: 30% OFF.
+          </div>
+          <div class="notification-item alerta-validade">
+            <strong>Alerta de Validade!</strong> Leite Integral: Validade em 5
+            dias (2023-11-24). Sugestão: 10% OFF.
+          </div>
+          <div class="notification-item low-turnover">
+            <strong>Alerta de Baixa Rotatividade!</strong> Azeite de Oliva: Sem
+            vendas há 45 dias. Sugestão: 20% OFF.
+          </div>
+          <div class="notification-item">
+            Iogurte Natural: Validade em 7 dias (2023-11-26).
+          </div>
+          <p style="text-align: center; margin-top: 25px">
+            <a href="#">Ver todas as notificações</a>
+          </p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <section id="product-form" class="card">
+          <h2>1. Inserção/Atualização de Produtos</h2>
+          <form>
+            <div class="form-group">
+              <label for="product-name">Nome do Produto:</label>
+              <input
+                type="text"
+                id="product-name"
+                name="productName"
+                placeholder="Ex: Leite Integral 1L"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-code">Código de Barras:</label>
+              <input
+                type="text"
+                id="product-code"
+                name="productCode"
+                placeholder="Ex: 7891234567890"
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-validity">Data de Validade:</label>
+              <input
+                type="date"
+                id="product-validity"
+                name="productValidity"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-purchase-price">Valor de Compra (R$):</label>
+              <input
+                type="number"
+                id="product-purchase-price"
+                name="productPurchasePrice"
+                step="0.01"
+                min="0"
+                placeholder="Ex: 3.50"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-sale-price">Valor de Venda (R$):</label>
+              <input
+                type="number"
+                id="product-sale-price"
+                name="productSalePrice"
+                step="0.01"
+                min="0"
+                placeholder="Ex: 5.99"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-location">Localização (Gôndola):</label>
+              <input
+                type="text"
+                id="product-location"
+                name="productLocation"
+                placeholder="Ex: Gôndola A3, Corredor 2"
+              />
+            </div>
+            <div class="form-group">
+              <button type="submit">Adicionar/Atualizar Produto</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="dashboard" class="card">
+          <h2>2. Dashboard de Monitoramento</h2>
+          <p style="color: var(--text-medium)">
+            Visão geral dos produtos no estoque e seus status de validade e
+            rotatividade.
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Validade</th>
+                <th>Dias Restantes</th>
+                <th>V. Compra (R$)</th>
+                <th>V. Venda (R$)</th>
+                <th>Localização</th>
+                <th>Status</th>
+                <th>Sugestão de Desconto</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pão de Forma</td>
+                <td>2023-11-20</td>
+                <td><span class="status-validade urgente">1 dia</span></td>
+                <td>5.00</td>
+                <td>8.50</td>
+                <td>Padaria - Prateleira 1</td>
+                <td class="status-validade urgente">Urgente (Validade)</td>
+                <td>30% (R$ 5.95)</td>
+                <td>
+                  <button class="action-button-apply">Aplicar</button>
+                  <button class="action-button-discard">Descartar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Leite Integral 1L</td>
+                <td>2023-11-24</td>
+                <td><span class="status-validade alerta">5 dias</span></td>
+                <td>3.80</td>
+                <td>4.99</td>
+                <td>Laticínios - Corredor B</td>
+                <td class="status-validade alerta">Alerta (Validade)</td>
+                <td>10% (R$ 4.49)</td>
+                <td>
+                  <button class="action-button-apply">Aplicar</button>
+                  <button class="action-button-discard">Descartar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Azeite de Oliva (500ml)</td>
+                <td>2025-05-10</td>
+                <td>180 dias</td>
+                <td>20.00</td>
+                <td>35.00</td>
+                <td>Óleos - Corredor C</td>
+                <td class="status-low-turnover">Baixa Rotatividade</td>
+                <td>20% (R$ 28.00)</td>
+                <td>
+                  <button class="action-button-apply">Aplicar</button>
+                  <button class="action-button-discard">Descartar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Iogurte Natural</td>
+                <td>2023-11-26</td>
+                <td><span class="status-validade">7 dias</span></td>
+                <td>2.50</td>
+                <td>3.20</td>
+                <td>Refrigerados - Setor C</td>
+                <td>Normal</td>
+                <td>-</td>
+                <td>
+                  <button disabled>Aplicar</button>
+                  <button disabled>Descartar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Arroz Tipo 1 (5kg)</td>
+                <td>2025-10-15</td>
+                <td>700 dias</td>
+                <td>20.00</td>
+                <td>25.00</td>
+                <td>Mercearia - Corredor 5</td>
+                <td>Normal</td>
+                <td>-</td>
+                <td>
+                  <button disabled>Aplicar</button>
+                  <button disabled>Descartar</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
